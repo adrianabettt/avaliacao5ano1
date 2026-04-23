@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Avaliação de Computação – 5º Ano</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  // Cole aqui as configuracoes do seu projeto Firebase
+  const firebaseConfig = {
+    apiKey:            "AIzaSyDPDUd11JlXaTVX0AWXnfmCIsaPVkr1MjA",
+    authDomain:        "avaliacao5ano1.firebaseapp.com",
+    projectId:         "avaliacao5ano1",
+    storageBucket:     "avaliacao5ano1.firebasestorage.app",
+    messagingSenderId: "16797316878",
+    appId:             "1:16797316878:web:65fc0a04318bddb46ec95f",
+    measurementId:     "G-5DNYB8YBEL"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db  = getFirestore(app);
+
+  window.salvarResultado = async function(dados){
+    try {
+      await addDoc(collection(db, "resultados"), { ...dados, timestamp: serverTimestamp() });
+      return true;
+    } catch(e) {
+      console.error("Erro Firestore:", e);
+      return false;
+    }
+  };
+</script>
+<style>
+  :root {
+    --bg: #f0f4ff;
+    --card: #ffffff;
+    --primary: #4f46e5;
+    --primary-light: #818cf8;
+    --secondary: #06b6d4;
+    --accent: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+    --text: #1e1b4b;
+    --muted: #6b7280;
+    --border: #e0e7ff;
+    --shadow: 0 4px 24px rgba(79,70,229,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);
+    padding: 36px 24px 80px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.06'%3E%3Ccircle cx='30' cy='30' r='4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  header h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    color: #fff;
+    letter-spacing: 1px;
+    position: relative;
+  }
+  header p {
+    color: rgba(255,255,255,0.85);
+    margin-top: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    position: relative;
+  }
+
+  /* emoji row */
+  .emoji-row {
+    display: flex; justify-content: center; gap: 12px;
+    margin-top: 16px; font-size: 1.8rem; position: relative;
+  }
+
+  /* ── WAVE ── */
+  .wave { margin-top: -2px; line-height: 0; }
+  .wave svg { display: block; }
+
+  /* ── CONTAINER ── */
+  .container {
+    max-width: 780px;
+    margin: -40px auto 0;
+    padding: 0 16px;
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap {
+    background: var(--border);
+    border-radius: 99px;
+    height: 10px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    width: 0%;
+  }
+  .progress-label {
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-weight: 700;
+    text-align: right;
+    margin-bottom: 6px;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 32px 28px;
+    margin-bottom: 20px;
+    border: 1.5px solid var(--border);
+    animation: slideUp 0.4s ease both;
+  }
+  @keyframes slideUp {
+    from { opacity:0; transform: translateY(20px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  /* ── QUESTION ── */
+  .question-header {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 18px;
+  }
+  .q-badge {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: #fff;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    border-radius: 12px;
+    padding: 4px 14px;
+    white-space: nowrap;
+  }
+  .topic-badge {
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 99px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .topic-lista    { background: #ede9fe; color: #6d28d9; }
+  .topic-grafos   { background: #cffafe; color: #0e7490; }
+  .topic-logica   { background: #fef9c3; color: #92400e; }
+
+  .question-text {
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.6;
+    color: var(--text);
+    margin-bottom: 20px;
+  }
+
+  /* ── OPTIONS ── */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  label.option {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 18px;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.97rem;
+    transition: border-color .2s, background .2s, transform .1s;
+    user-select: none;
+    line-height: 1.5;
+  }
+  label.option:hover {
+    border-color: var(--primary-light);
+    background: #f5f3ff;
+    transform: translateX(3px);
+  }
+  label.option input[type=radio] { display: none; }
+  .opt-letter {
+    min-width: 30px; height: 30px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.9rem;
+    color: var(--primary);
+    transition: background .2s, border-color .2s, color .2s;
+    flex-shrink: 0;
+  }
+  label.option:has(input:checked) {
+    border-color: var(--primary);
+    background: #ede9fe;
+  }
+  label.option:has(input:checked) .opt-letter {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  /* feedback states — only shown on review after finish */
+  label.option.correct   { border-color: var(--green) !important; background: #d1fae5 !important; }
+  label.option.wrong     { border-color: var(--red)   !important; background: #fee2e2 !important; }
+  label.option.correct .opt-letter { background: var(--green) !important; border-color: var(--green) !important; color:#fff !important; }
+  label.option.wrong   .opt-letter { background: var(--red)   !important; border-color: var(--red)   !important; color:#fff !important; }
+  /* locked state: confirmed but no colors yet */
+  label.option.locked { pointer-events: none; opacity: 0.85; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800; font-size: 1rem;
+    padding: 13px 30px; border-radius: 14px;
+    border: none; cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: #fff;
+    box-shadow: 0 4px 18px rgba(79,70,229,.35);
+  }
+  .btn-primary:hover { box-shadow: 0 6px 24px rgba(79,70,229,.45); transform: translateY(-1px); }
+  .btn-secondary {
+    background: #fff;
+    color: var(--primary);
+    border: 2px solid var(--border);
+  }
+
+  .btn-row { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+
+  /* ── RESULT ── */
+  #result-screen { display: none; }
+  .result-card {
+    background: var(--card);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    padding: 48px 36px;
+    text-align: center;
+    border: 1.5px solid var(--border);
+  }
+  .score-circle {
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    margin: 0 auto 24px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    box-shadow: 0 8px 32px rgba(79,70,229,.3);
+  }
+  .score-circle .score-num {
+    font-family: 'Fredoka One', cursive;
+    font-size: 3rem; color: #fff; line-height: 1;
+  }
+  .score-circle .score-label {
+    font-size: 0.8rem; color: rgba(255,255,255,.8); font-weight: 700;
+  }
+  .result-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2rem; margin-bottom: 8px;
+  }
+  .result-subtitle { color: var(--muted); font-size: 1rem; font-weight: 600; margin-bottom: 28px; }
+
+  .breakdown {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 12px;
+    margin-bottom: 32px;
+  }
+  .breakdown-item {
+    background: var(--bg);
+    border-radius: 14px;
+    padding: 14px 10px;
+    border: 1.5px solid var(--border);
+  }
+  .breakdown-item .num {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.6rem; display: block;
+  }
+  .breakdown-item .lbl { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+  .c-acerto  .num { color: var(--green); }
+  .c-erro    .num { color: var(--red); }
+  .c-nota    .num { color: var(--primary); }
+
+  /* ── START SCREEN ── */
+  #start-screen .card { text-align: center; }
+  #start-screen h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.7rem; margin-bottom: 12px; color: var(--primary);
+  }
+  #start-screen p { color: var(--muted); font-weight: 600; line-height: 1.7; }
+  .info-chips {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 20px 0 28px;
+  }
+  .chip {
+    padding: 6px 16px; border-radius: 99px; font-size: 0.82rem; font-weight: 800;
+  }
+  .chip-purple { background: #ede9fe; color: #6d28d9; }
+  .chip-cyan   { background: #cffafe; color: #0e7490; }
+  .chip-amber  { background: #fef9c3; color: #92400e; }
+  .chip-green  { background: #d1fae5; color: #065f46; }
+
+  /* ── FORM FIELDS ── */
+  .field-group { display: flex; flex-direction: column; gap: 16px; margin: 22px 0 10px; text-align: left; }
+  .field label {
+    display: block; font-size: 0.82rem; font-weight: 800;
+    color: var(--primary); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px;
+  }
+  .field input {
+    width: 100%; padding: 12px 16px;
+    border: 2px solid var(--border); border-radius: 12px;
+    font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 600;
+    color: var(--text); background: var(--bg);
+    outline: none; transition: border-color .2s, box-shadow .2s;
+  }
+  .field input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,.12); }
+
+  /* student info bar shown during quiz */
+  .student-bar {
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 14px; padding: 10px 18px;
+    display: flex; gap: 20px; flex-wrap: wrap;
+    font-size: 0.85rem; font-weight: 700; color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .student-bar span strong { color: var(--primary); }
+
+  /* ── QUIZ SCREEN ── */
+  #quiz-screen { display: none; }
+
+  @media (max-width:500px) {
+    .card { padding: 22px 16px; }
+    .breakdown { grid-template-columns: 1fr 1fr 1fr; }
+  }
+  .save-saving { color: #6b7280; font-weight: 700; font-size: 0.88rem; }
+  .save-ok  { color: #10b981; font-weight: 800; font-size: 0.88rem; }
+  .save-err { color: #ef4444; font-weight: 700; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🖥️ Avaliação de Computação</h1>
+  <p>5º Ano – Pensamento Computacional</p>
+  <div class="emoji-row">🔢 &nbsp; 🔗 &nbsp; 💡 &nbsp; ✅</div>
+</header>
+<div class="wave">
+  <svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#f0f4ff" d="M0,40 C360,80 1080,0 1440,40 L1440,60 L0,60 Z"/>
+  </svg>
+</div>
+
+<div class="container">
+
+  <!-- START SCREEN -->
+  <div id="start-screen">
+    <div class="card">
+      <h2>Bem-vindo(a)! 👋</h2>
+      <p>Esta avaliação contém <strong>10 questões</strong> sorteadas aleatoriamente sobre:</p>
+      <div class="info-chips">
+        <span class="chip chip-purple">📋 Listas</span>
+        <span class="chip chip-cyan">🔗 Grafos</span>
+        <span class="chip chip-amber">💡 Lógica Booleana</span>
+      </div>
+      <div class="field-group">
+        <div class="field">
+          <label>👤 Nome completo</label>
+          <input type="text" id="input-nome" placeholder="Digite seu nome completo..." autocomplete="off">
+        </div>
+        <div class="field">
+          <label>📅 Data</label>
+          <input type="date" id="input-data">
+        </div>
+      </div>
+      <div class="info-chips">
+        <span class="chip chip-green">⏱️ Sem limite de tempo</span>
+        <span class="chip chip-green">📝 10 questões</span>
+        <span class="chip chip-green">🎯 Nota de 0 a 10</span>
+      </div>
+      <div class="btn-row" style="justify-content:center;">
+        <button class="btn btn-primary" onclick="startQuiz()">Começar Avaliação ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quiz-screen">
+    <div class="student-bar">
+      <span>👤 <strong id="bar-nome">—</strong></span>
+      <span>📅 <strong id="bar-data">—</strong></span>
+    </div>
+    <div class="progress-label" id="progress-label">Questão 1 de 10</div>
+    <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+    <div id="question-container"></div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" id="btn-prev" onclick="navigate(-1)" style="display:none">← Anterior</button>
+      <button class="btn btn-primary"   id="btn-confirm" onclick="confirmAnswer()">Confirmar</button>
+      <button class="btn btn-primary"   id="btn-next"    onclick="navigate(1)" style="display:none">Próxima →</button>
+      <button class="btn btn-primary"   id="btn-finish"  onclick="finishQuiz()" style="display:none">Ver Resultado 🎉</button>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="result-screen">
+    <div class="result-card">
+      <div class="score-circle">
+        <span class="score-num" id="final-score">0</span>
+        <span class="score-label">NOTA</span>
+      </div>
+      <div class="result-title" id="result-title">Parabéns!</div>
+      <div class="result-subtitle" id="result-subtitle"></div>
+      <div class="student-bar" style="justify-content:center; margin-bottom:20px;">
+        <span>👤 <strong id="res-nome">—</strong></span>
+        <span>📅 <strong id="res-data">—</strong></span>
+      </div>
+      <div class="breakdown">
+        <div class="breakdown-item c-acerto">
+          <span class="num" id="res-acertos">0</span>
+          <span class="lbl">Acertos</span>
+        </div>
+        <div class="breakdown-item c-erro">
+          <span class="num" id="res-erros">0</span>
+          <span class="lbl">Erros</span>
+        </div>
+        <div class="breakdown-item c-nota">
+          <span class="num" id="res-nota">0</span>
+          <span class="lbl">Pontos</span>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="resetQuiz()">🔄 Refazer Avaliação</button>
+      <div id="save-status" style="margin-top:18px; min-height:24px;"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+//  BANCO DE QUESTÕES (20 questões)
+// ─────────────────────────────────────────────
+const banco = [
+  // ── LISTAS ──
+  {
+    topic: "lista",
+    topicLabel: "Listas",
+    text: "Uma lista é uma estrutura que organiza elementos em uma:",
+    options: ["Forma circular sem início ou fim","Sequência definida, onde cada item tem uma posição","Tabela com linhas e colunas","Hierarquia de pastas e subpastas"],
+    correct: 1
+  },
+  {
+    topic: "lista",
+    topicLabel: "Listas",
+    text: "Considere a lista: [maçã, banana, uva, pera]. Qual é o índice da 'uva' se começarmos a contar do 0?",
+    options: ["0","1","2","3"],
+    correct: 2
+  },
+  {
+    topic: "lista",
+    topicLabel: "Listas",
+    text: "Qual das operações abaixo NÃO é uma manipulação comum de listas?",
+    options: ["Inserção de um novo item","Remoção de um item","Multiplicação de dois itens","Ordenação dos itens"],
+    correct: 2
+  },
+  {
+    topic: "lista",
+    topicLabel: "Listas",
+    text: "João tem uma lista de tarefas: [estudar, brincar, jantar]. Ele terminou de brincar e removeu essa tarefa. Como fica a lista?",
+    options: ["[estudar, brincar, jantar]","[estudar, jantar]","[brincar, estudar, jantar]","[estudar, brincar]"],
+    correct: 1
+  },
+  {
+    topic: "lista",
+    topicLabel: "Listas",
+    text: "Um aluno quer inserir 'laranja' entre 'banana' e 'uva' na lista [maçã, banana, uva, pera]. Qual será a lista após a inserção?",
+    options: ["[maçã, banana, laranja, uva, pera]","[laranja, maçã, banana, uva, pera]","[maçã, banana, uva, laranja, pera]","[maçã, laranja, banana, uva, pera]"],
+    correct: 0
+  },
+  {
+    topic: "lista",
+    topicLabel: "Listas",
+    text: "O que significa 'índice' em uma lista?",
+    options: ["O nome de cada item","A posição numérica de um item na lista","A quantidade total de itens","O valor guardado no último item"],
+    correct: 1
+  },
+  {
+    topic: "lista",
+    topicLabel: "Listas",
+    text: "Uma lista de músicos favoritos é: [Maria, Pedro, Ana, Lucas]. Após ordenar em ordem alfabética, qual ficará na primeira posição (índice 0)?",
+    options: ["Maria","Lucas","Ana","Pedro"],
+    correct: 2
+  },
+  // ── GRAFOS ──
+  {
+    topic: "grafos",
+    topicLabel: "Grafos",
+    text: "Em um grafo, o que representa um VÉRTICE (nó)?",
+    options: ["A linha que conecta dois pontos","O objeto ou ponto que faz parte do grafo","O caminho mais curto entre dois pontos","O total de conexões do grafo"],
+    correct: 1
+  },
+  {
+    topic: "grafos",
+    topicLabel: "Grafos",
+    text: "Em um mapa de cidades ligadas por estradas, o que representa uma ARESTA?",
+    options: ["Uma cidade","Uma estrada que liga duas cidades","Um semáforo","Um bairro dentro da cidade"],
+    correct: 1
+  },
+  {
+    topic: "grafos",
+    topicLabel: "Grafos",
+    text: "Um grafo tem 4 cidades: A, B, C e D. Existem estradas: A–B, B–C e C–D. É possível ir de A até D?",
+    options: ["Não, porque não há estrada direta de A para D","Sim, passando por B e C","Não, porque grafos não permitem caminhos longos","Sim, mas apenas de D para A"],
+    correct: 1
+  },
+  {
+    topic: "grafos",
+    topicLabel: "Grafos",
+    text: "Dois pontos de um grafo que possuem uma aresta entre eles são chamados de:",
+    options: ["Desconectados","Conectados","Ordenados","Nulos"],
+    correct: 1
+  },
+  {
+    topic: "grafos",
+    topicLabel: "Grafos",
+    text: "Uma rede social pode ser representada por um grafo. O que as PESSOAS representariam nesse grafo?",
+    options: ["Arestas","Caminhos","Vértices (nós)","Índices"],
+    correct: 2
+  },
+  {
+    topic: "grafos",
+    topicLabel: "Grafos",
+    text: "Observe: Escola –– Casa –– Praça. Neste grafo, qual é o número de arestas?",
+    options: ["1","2","3","4"],
+    correct: 1
+  },
+  {
+    topic: "grafos",
+    topicLabel: "Grafos",
+    text: "Uma REDE é definida como:",
+    options: ["Um único ponto isolado","Um conjunto de dois vértices","Um sistema complexo de grafos onde informações circulam entre vértices por arestas","Uma lista ordenada de números"],
+    correct: 2
+  },
+  // ── LÓGICA ──
+  {
+    topic: "logica",
+    topicLabel: "Lógica",
+    text: "Uma sentença lógica (proposição) é uma afirmação que:",
+    options: ["Pode ser verdadeira, falsa ou talvez","Só pode ser classificada como Verdadeira ou Falsa","Sempre é verdadeira","Pode ter qualquer valor numérico"],
+    correct: 1
+  },
+  {
+    topic: "logica",
+    topicLabel: "Lógica",
+    text: "Se P = Verdadeiro, qual é o valor de NÃO(P)?",
+    options: ["Verdadeiro","Falso","0.5","Indeterminado"],
+    correct: 1
+  },
+  {
+    topic: "logica",
+    topicLabel: "Lógica",
+    text: "Operação E (AND): P = Verdadeiro, Q = Falso. Qual é o resultado de P E Q?",
+    options: ["Verdadeiro","Falso","Nulo","Ambos"],
+    correct: 1
+  },
+  {
+    topic: "logica",
+    topicLabel: "Lógica",
+    text: "Operação OU (OR): P = Falso, Q = Verdadeiro. Qual é o resultado de P OU Q?",
+    options: ["Falso","Verdadeiro","Nulo","Depende"],
+    correct: 1
+  },
+  {
+    topic: "logica",
+    topicLabel: "Lógica",
+    text: '"Hoje é sábado" (Falso) E "Está chovendo" (Verdadeiro). O resultado da conjunção (E) é:',
+    options: ["Verdadeiro","Falso","Talvez","Indefinido"],
+    correct: 1
+  },
+  {
+    topic: "logica",
+    topicLabel: "Lógica",
+    text: "Qual operador lógico retorna Verdadeiro se PELO MENOS UMA das sentenças for verdadeira?",
+    options: ["NÃO (NOT)","E (AND)","OU (OR)","TALVEZ"],
+    correct: 2
+  }
+];
+
+// ─────────────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────────────
+let questions = [];
+let current = 0;
+let answers  = {};   // index → chosen option index
+let confirmed = {};  // index → bool
+
+const letters = ['A','B','C','D'];
+
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+
+let studentName = '';
+let studentDate = '';
+
+function startQuiz(){
+  const nome = document.getElementById('input-nome').value.trim();
+  const data = document.getElementById('input-data').value;
+  if(!nome){ alert('Por favor, informe seu nome antes de começar!'); document.getElementById('input-nome').focus(); return; }
+  if(!data){ alert('Por favor, informe a data antes de começar!'); document.getElementById('input-data').focus(); return; }
+  studentName = nome;
+  studentDate = new Date(data+'T12:00:00').toLocaleDateString('pt-BR');
+  document.getElementById('bar-nome').textContent = studentName;
+  document.getElementById('bar-data').textContent = studentDate;
+  questions = shuffle([...banco]).slice(0,10);
+  current = 0; answers = {}; confirmed = {};
+  document.getElementById('start-screen').style.display  = 'none';
+  document.getElementById('quiz-screen').style.display   = 'block';
+  render();
+}
+
+function render(){
+  const q = questions[current];
+  const total = questions.length;
+
+  // progress
+  document.getElementById('progress-label').textContent = `Questão ${current+1} de ${total}`;
+  document.getElementById('progress-bar').style.width = `${((current+1)/total)*100}%`;
+
+  // topic badge class
+  const topicClass = {lista:'topic-lista', grafos:'topic-grafos', logica:'topic-logica'}[q.topic];
+
+  let optionsHTML = q.options.map((opt,i)=>{
+    const checked = answers[current]===i ? 'checked' : '';
+    const disabled = confirmed[current] ? 'disabled' : '';
+    return `
+      <label class="option" id="opt-${i}">
+        <input type="radio" name="q${current}" value="${i}" ${checked} ${disabled} onchange="selectOption(${i})">
+        <span class="opt-letter">${letters[i]}</span>
+        <span>${opt}</span>
+      </label>`;
+  }).join('');
+
+  document.getElementById('question-container').innerHTML = `
+    <div class="card">
+      <div class="question-header">
+        <span class="q-badge">Q${current+1}</span>
+        <span class="topic-badge ${topicClass}">${q.topicLabel}</span>
+      </div>
+      <div class="question-text">${q.text}</div>
+      <div class="options">${optionsHTML}</div>
+    </div>`;
+
+  // lock options if already confirmed (no colors)
+  if(confirmed[current]){
+    document.querySelectorAll('.option').forEach(lbl => lbl.classList.add('locked'));
+  }
+
+  // buttons
+  document.getElementById('btn-prev').style.display    = current>0 ? 'inline-flex' : 'none';
+  document.getElementById('btn-confirm').style.display = confirmed[current] ? 'none' : 'inline-flex';
+  document.getElementById('btn-next').style.display    = (confirmed[current] && current<total-1) ? 'inline-flex' : 'none';
+  document.getElementById('btn-finish').style.display  = (confirmed[current] && current===total-1) ? 'inline-flex' : 'none';
+}
+
+function selectOption(i){
+  if(confirmed[current]) return;
+  answers[current] = i;
+}
+
+function confirmAnswer(){
+  if(answers[current]===undefined){
+    alert('Por favor, selecione uma alternativa antes de confirmar!');
+    return;
+  }
+  confirmed[current] = true;
+  // lock options visually without showing correct/wrong colors
+  document.querySelectorAll('.option').forEach(lbl => lbl.classList.add('locked'));
+  // show correct buttons
+  document.getElementById('btn-confirm').style.display = 'none';
+  if(current < questions.length-1){
+    document.getElementById('btn-next').style.display = 'inline-flex';
+  } else {
+    document.getElementById('btn-finish').style.display = 'inline-flex';
+  }
+}
+
+function applyFeedback(){
+  const q = questions[current];
+  q.options.forEach((_,i)=>{
+    const lbl = document.getElementById(`opt-${i}`);
+    if(!lbl) return;
+    if(i===q.correct){ lbl.classList.add('correct'); }
+    else if(i===answers[current] && i!==q.correct){ lbl.classList.add('wrong'); }
+  });
+}
+
+function navigate(dir){
+  current += dir;
+  render();
+}
+
+async function finishQuiz(){
+  let acertos = 0;
+  questions.forEach((q,i)=>{ if(answers[i]===q.correct) acertos++; });
+  const nota = acertos;
+
+  document.getElementById('quiz-screen').style.display   = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  document.getElementById('final-score').textContent     = nota;
+  document.getElementById('res-acertos').textContent     = acertos;
+  document.getElementById('res-erros').textContent       = 10-acertos;
+  document.getElementById('res-nota').textContent        = nota+'/10';
+  document.getElementById('res-nome').textContent        = studentName;
+  document.getElementById('res-data').textContent        = studentDate;
+
+  let title, subtitle;
+  if(nota===10){ title='🏆 Perfeito!'; subtitle='Você acertou todas as questões. Incrível!'; }
+  else if(nota>=8){ title='🌟 Muito Bem!'; subtitle='Excelente desempenho! Continue assim.'; }
+  else if(nota>=6){ title='😊 Bom Trabalho!'; subtitle='Você passou! Revise os pontos errados.'; }
+  else if(nota>=4){ title='📚 Atenção!'; subtitle='Você precisa estudar mais. Tente novamente!'; }
+  else { title='💪 Não Desista!'; subtitle='Revise o conteúdo e tente de novo. Você consegue!'; }
+
+  document.getElementById('result-title').textContent    = title;
+  document.getElementById('result-subtitle').textContent = subtitle;
+
+  // ── Salvar no Firestore ──
+  const saveEl = document.getElementById('save-status');
+  saveEl.innerHTML = '<span class="save-saving">⏳ Salvando resultado...</span>';
+
+  const respostasDetalhadas = questions.map((q,i)=>({
+    questao: q.text,
+    topico: q.topicLabel,
+    respondeu: q.options[answers[i]] ?? '(sem resposta)',
+    correta: q.options[q.correct],
+    acertou: answers[i] === q.correct
+  }));
+
+  if(typeof window.salvarResultado === 'function'){
+    const ok = await window.salvarResultado({
+      nome: studentName,
+      data: studentDate,
+      nota,
+      acertos,
+      erros: 10 - acertos,
+      respostas: respostasDetalhadas
+    });
+    saveEl.innerHTML = ok
+      ? '<span class="save-ok">✅ Resultado salvo com sucesso!</span>'
+      : '<span class="save-err">⚠️ Não foi possível salvar. Verifique a configuração do Firebase.</span>';
+  } else {
+    saveEl.innerHTML = '<span class="save-err">⚠️ Firebase não configurado. Cole seu apiKey e appId no código.</span>';
+  }
+}
+
+function resetQuiz(){
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('start-screen').style.display  = 'block';
+}
+
+// Auto-start on load: show start screen
+window.onload = ()=>{
+  document.getElementById('start-screen').style.display  = 'block';
+};
+</script>
+</body>
+</html>
